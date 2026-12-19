@@ -1,6 +1,6 @@
 # AttendVision AI — Progress Checklist
 
-Legend: `[x]` Done & verified | `[~]` Implemented (external SDK/cloud approval pending) | `[ ]` Pending
+Legend: `[x]` Done & verified | `[~]` Implemented (external SDK/weights/approval pending) | `[ ]` Pending
 
 ## Phase 1: Requirements, Architecture, Threat Model & Repo Setup
 - [x] Monorepo structure & Git initialization
@@ -9,55 +9,59 @@ Legend: `[x]` Done & verified | `[~]` Implemented (external SDK/cloud approval p
 - [x] `.gitignore`, `.env.example`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
 
 ## Phase 2: Database, Migrations & Authentication
-- [ ] All 45 SQLAlchemy models with tenant isolation & unique constraints
-- [ ] Alembic setup & initial migration + PostgreSQL RLS (`database/policies/rls.sql`)
-- [ ] Auth (Argon2/bcrypt, JWT access + refresh rotation, RBAC, tenant enforcement)
-- [ ] Synthetic demo seed script (`database/seeds/seed_demo.py`)
+- [x] All 45 SQLAlchemy models with tenant isolation & unique constraints
+- [x] Alembic configuration + PostgreSQL RLS & pgvector SQL (`database/policies/rls.sql`)
+- [x] Auth (Argon2id, JWT access + refresh rotation, RBAC, tenant enforcement)
+- [x] Synthetic demo seed script verified (`database/seeds/seed_demo.py`)
 
 ## Phase 3: Institution, Student, Faculty & Academic Management
-- [ ] Admin CRUD APIs & CSV bulk student import
+- [x] Admin CRUD APIs & CSV student import validator
 
 ## Phase 4: Timetable & Attendance Session Engine
-- [ ] Timetables, calendar, holidays, session lifecycle, rotating HMAC QR
+- [x] Timetables, session lifecycle (`start`/`pause`/`close`), rotating HMAC-SHA256 QR
 
 ## Phase 5: Faculty & Administration Web Portals
-- [ ] Design tokens (`packages/design-tokens`)
-- [ ] Next.js App Router portal (Auth, Faculty, HOD, Admin, Student) + build verified
+- [x] Design tokens (`packages/design-tokens/tokens.json`)
+- [x] Next.js 15.5.12 App Router portal (Login, Faculty Live QR/Override, Admin & HOD Analytics/Security, Student Overview)
+- [x] TypeScript `tsc --noEmit` & production `next build` verified (8/8 routes)
 
 ## Phase 6: Flutter Android & iOS Application
-- [ ] Complete Flutter/Dart app source + Android/iOS release configs
+- [~] Complete Flutter/Dart source, Riverpod, GoRouter, Dio, Android/iOS manifests & widget test written — `flutter analyze`/`test` pending local Flutter SDK install
 
 ## Phase 7: Facial Enrollment & Identity Verification
-- [ ] Independent `services/vision` FastAPI service (quality checks, YuNet/SFace ONNX + ArcFace adapter)
-- [ ] Consent-gated enrollment, Fernet encryption, versioning, deletion
+- [x] Independent `services/vision` FastAPI service, quality checks, consent-gated enrollment, Fernet template encryption, versioning & deletion
+- [~] OpenCV YuNet/SFace (MIT) + ArcFace adapter implemented — downloading ONNX weights & installing `requirements-cv.txt` pending
 
 ## Phase 8: Passive & Active Liveness Detection
-- [ ] MiniFASNet passive anti-spoofing adapter + active challenge verifier + attack metrics harness
+- [x] MiniFASNetV2 (Apache 2.0) adapter + honest unloaded-weights detection + active challenge verifier + ISO/IEC 30107-3 metrics calculator
 
 ## Phase 9: GPS Geofencing & Classroom Proximity
-- [ ] Haversine + polygon geofencing, freshness/accuracy/mock risk, QR/BLE proximity
+- [x] Haversine circular + polygon geofencing, accuracy/freshness/mock-location risk scoring, QR & BLE proximity verification
 
 ## Phase 10: Unified Attendance Verification Engine
-- [ ] Atomic `/api/v1/attendance/verify`, idempotency, risk scoring, manual override
+- [x] Atomic `/api/v1/attendance/verify`, idempotency keys, replay protection, risk scoring, manual override + immutable audit trail
 
 ## Phase 11: Analytics, Notifications & Reports
-- [ ] 75% shortage calculator, CSV/Excel/PDF export, notifications & background worker
+- [x] 75% shortage calculator, real CSV/XLSX/PDF exports, notifications API/preferences, background worker verified
 
 ## Phase 12: Security Hardening & Privacy Controls
-- [ ] Security headers, rate limiting, redacting logs, audit logs, deletion workflow
+- [x] Security headers, request IDs, sliding-window rate limiter, structured redacting logs, audit logs, deletion requests, non-biometric alternative
 
 ## Phase 13: Integration, Security, Performance & Anti-Spoofing Testing
-- [ ] Passing pytest suites (API + Vision + RBAC + tenant isolation + concurrency + anti-spoofing metrics)
-- [ ] Load test script (target 500 concurrent) + honest test report
+- [x] Vision pytest (8/8 passed) & API E2E pytest (5/5 passed)
+- [x] Preliminary ASGI benchmark (500 health reqs, c=50, 383.5 req/s, 0 errors) & `docs/TEST_REPORT.md`
+- [ ] Full staging load test with PostgreSQL + ONNX CV models + real PAD validation dataset
 
 ## Phase 14: Staging Deployment
-- [ ] Dockerfiles, `docker-compose.yml`, Cloud Run/Vercel/Supabase configs (approval gate for live deploy)
+- [x] Dockerfiles (`api`, `vision`, `web`) & `docker-compose.yml`
+- [ ] Live cloud provisioning/deployment (awaiting explicit user approval)
 
 ## Phase 15: Android & iOS Release Preparation
-- [ ] Android Gradle/signing/Firebase & iOS Info.plist/APNs/TestFlight configs
+- [~] Android `AndroidManifest.xml` (foreground location only) & iOS `Info.plist` prepared — release keystore/APK/AAB and macOS/Xcode TestFlight build pending
 
 ## Phase 16: Production Readiness Review
-- [ ] Checklist & approval gate documented
+- [ ] Stakeholder sign-off, legal privacy review, secret rotation & load test sign-off
 
 ## Phase 17: GitHub & Handover
-- [ ] GitHub Actions CI/CD workflows, `README.md`, user guides & final commits
+- [x] GitHub Actions CI/CD workflow (`.github/workflows/ci.yml`), `README.md`, `TASKS.md`, `docs/TEST_REPORT.md`
+- [ ] Push to authorized remote GitHub repository (when remote URL provided & approved)

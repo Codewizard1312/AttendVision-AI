@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>
+  <string>AttendVision AI</string>
+  <key>CFBundleIdentifier</key>
+  <string>ai.attendvision.mobile</string>
+  <key>NSCameraUsageDescription</key>
+  <string>AttendVision AI uses the camera strictly for live 1:1 facial verification and QR scanning during attendance sessions.</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>AttendVision AI checks your foreground location only when marking attendance to verify campus presence. It never tracks you in the background.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Optional classroom beacon proximity verification during active attendance sessions.</string>
+  <key>UIBackgroundModes</key>
+  <array>
+    <string>remote-notification</string>
+  </array>
+</dict>
+</plist>
