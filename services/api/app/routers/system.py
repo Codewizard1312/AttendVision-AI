@@ -34,11 +34,18 @@ async def ready(db: AsyncSession = Depends(get_db)):
         db_ok = False
 
     vision_status = "unreachable"
+    vision_details = None
     try:
-        async with httpx.AsyncClient(timeout=1.5) as client:
+        async with httpx.AsyncClient(timeout=2.0) as client:
             resp = await client.get(f"{settings.vision_service_url}/ready")
             if resp.status_code == 200:
                 vision_status = "ready"
+                data = resp.json()
+                vision_details = {
+                    "face_model_loaded": bool(data.get("face_model_loaded")),
+                    "passive_liveness_loaded": bool(data.get("passive_liveness_loaded")),
+                    "active_model_version": data.get("active_model_version"),
+                }
     except Exception:
         vision_status = "unreachable"
 
@@ -46,6 +53,7 @@ async def ready(db: AsyncSession = Depends(get_db)):
         "status": "ready" if db_ok else "degraded",
         "database": "connected" if db_ok else "error",
         "vision_service": vision_status,
+        "vision_details": vision_details,
         "lightweight_mode": settings.lightweight_mode,
     }
 

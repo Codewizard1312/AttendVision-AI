@@ -60,7 +60,7 @@ async def seed() -> None:
             role_map[code] = r
 
         # 2. Institution A (primary demo tenant) + Campus + Geofence
-        inst = Institution(name="Demo Institute of Technology (Synthetic)", code="NIT-DEMO", timezone="Asia/Kolkata", contact_email="admin@demo-college.local")
+        inst = Institution(name="Demo Institute of Technology (Synthetic)", code="NIT-DEMO", timezone="Asia/Kolkata", contact_email="admin@demo-college.edu")
         db.add(inst)
         await db.flush()
 
@@ -106,11 +106,11 @@ async def seed() -> None:
             db.add(u)
             return u, role_code
 
-        u_admin, r_a = mk_user("admin@demo.attendvision.local", "Dr. Kavita Mehta (Demo Admin)", "college_admin")
-        u_hod, r_h = mk_user("hod@demo.attendvision.local", "Prof. Rajesh Verma (Demo HOD)", "hod")
-        u_fac, r_f = mk_user("faculty@demo.attendvision.local", "Dr. Ananya Sharma (Demo Faculty)", "faculty")
-        u_stud, r_s = mk_user("student@demo.attendvision.local", "Aarav Patel (Demo Student)", "student")
-        u_stud2, r_s2 = mk_user("student2@demo.attendvision.local", "Diya Nair (Demo Student)", "student")
+        u_admin, r_a = mk_user("admin@demo.attendvision.edu", "Dr. Kavita Mehta (Demo Admin)", "college_admin")
+        u_hod, r_h = mk_user("hod@demo.attendvision.edu", "Prof. Rajesh Verma (Demo HOD)", "hod")
+        u_fac, r_f = mk_user("faculty@demo.attendvision.edu", "Dr. Ananya Sharma (Demo Faculty)", "faculty")
+        u_stud, r_s = mk_user("student@demo.attendvision.edu", "Aarav Patel (Demo Student)", "student")
+        u_stud2, r_s2 = mk_user("student2@demo.attendvision.edu", "Diya Nair (Demo Student)", "student")
         await db.flush()
         for u, rc in [(u_admin, r_a), (u_hod, r_h), (u_fac, r_f), (u_stud, r_s), (u_stud2, r_s2)]:
             db.add(UserRole(user_id=u.id, role_id=role_map[rc].id, institution_id=inst.id))
@@ -184,11 +184,11 @@ async def seed() -> None:
 
         print("Synthetic demo seed complete!")
         print("Accounts (password set via DEMO_USER_PASSWORD or ephemeral value):")
-        print("  admin@demo.attendvision.local")
-        print("  hod@demo.attendvision.local")
-        print("  faculty@demo.attendvision.local")
-        print("  student@demo.attendvision.local")
-        print("  student2@demo.attendvision.local (non-biometric alternative approved)")
+        print("  admin@demo.attendvision.edu")
+        print("  hod@demo.attendvision.edu")
+        print("  faculty@demo.attendvision.edu")
+        print("  student@demo.attendvision.edu")
+        print("  student2@demo.attendvision.edu (non-biometric alternative approved)")
         if not os.getenv("DEMO_USER_PASSWORD"):
             print(f"  Generated local dev password: {demo_password}")
 

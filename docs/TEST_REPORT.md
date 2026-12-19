@@ -52,3 +52,16 @@
 | `services/vision/tests` (incl. `test_vision_onnx_live.py`) | **10 passed, 0 failed** (2.91s) |
 | CPU smoke latency (320×320 blank synthetic frames) | **YuNet: 33.2 ms** (`NO_FACE_DETECTED`), **MiniFASNetV2 (2 frames): 20.3 ms** (`raw_score=0.2823`, rejected below `0.65`) |
 | Upstream preprocessing audit | Verified against `minivision-ai/Silent-Face-Anti-Spoofing`: 2.7× bbox crop, **BGR float32 `[0, 255]`** (no `/255`), softmax index `1` = Real/Live |
+
+## 5. Live Full-Stack Integration & Admin CRUD Verification (Added 2026-12-19)
+
+| Check | Result |
+|---|---|
+| `apps/web` TypeScript (`tsc --noEmit`) & `next build` | **Passed (9/9 static routes incl. `/admin/manage`)** |
+| Live HTTP Vision `:18001/ready` | `face_model_loaded: true`, `passive_liveness_loaded: true`, `sface-v1-mit` |
+| Live HTTP API `:18000/api/v1/ready` | `database: "connected"`, `vision_service: "ready"`, `vision_details` populated |
+| Live HTTP Web `:13000` routes | `/login`, `/faculty`, `/admin`, `/admin/manage`, `/student` all **HTTP 200** |
+| Live API -> Vision enrollment roundtrip | High-contrast synthetic PNG passed quality (`blur_score=10244.3`) and live YuNet returned `accepted: false, issues: ["NO_FACE_DETECTED"]` |
+| Bug caught & fixed | Changed seeded demo emails from reserved `.local` TLD to `.edu` (`@demo.attendvision.edu`) so `email-validator 2.4.0` accepts login |
+| PAD evaluation harness (`tests/anti-spoofing/evaluate_pad.py --self-test`) | **Passed** (3 synthetic blank frames, live YuNet + MiniFASNetV2, `mean_latency_ms: 51.44`) |
+| API pytest suite (`services/api/tests`) | **5 passed, 0 failed** (11.95s) |
