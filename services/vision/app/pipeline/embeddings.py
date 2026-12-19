@@ -66,21 +66,30 @@ class OpenCVYuNetSFaceProvider(FaceModelProvider):
         except Exception:
             self.weights_loaded = False
 
-    def detect_and_embed(self, image: Image.Image) -> tuple[int, list[float] | None, list[str]]:
+    def detect_and_embed_with_bbox(
+        self, image: Image.Image
+    ) -> tuple[int, list[float] | None, tuple[int, int, int, int] | None, list[str]]:
+        """Returns (face_count, embedding, (x, y, w, h) bbox, feedback_codes)."""
         if not self.weights_loaded:
-            return 0, None, ["MODEL_WEIGHTS_NOT_INSTALLED"]
+            return 0, None, None, ["MODEL_WEIGHTS_NOT_INSTALLED"]
         import cv2  # type: ignore
         bgr = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
         h, w = bgr.shape[:2]
         self._detector.setInputSize((w, h))
         _, faces = self._detector.detect(bgr)
         if faces is None or len(faces) == 0:
-            return 0, None, ["NO_FACE_DETECTED"]
+            return 0, None, None, ["NO_FACE_DETECTED"]
         if len(faces) > 1:
-            return len(faces), None, ["MULTIPLE_FACES_DETECTED"]
-        aligned = self._recognizer.alignCrop(bgr, faces[0])
+            return len(faces), None, None, ["MULTIPLE_FACES_DETECTED"]
+        face = faces[0]
+        bx, by, bw, bh = int(face[0]), int(face[1]), int(face[2]), int(face[3])
+        aligned = self._recognizer.alignCrop(bgr, face)
         feat = self._recognizer.feature(aligned).flatten()
-        return 1, l2_normalize(feat).tolist(), []
+        return 1, l2_normalize(feat).tolist(), (bx, by, bw, bh), []
+
+    def detect_and_embed(self, image: Image.Image) -> tuple[int, list[float] | None, list[str]]:
+        count, emb, _bbox, codes = self.detect_and_embed_with_bbox(image)
+        return count, emb, codes
 
 
 class ArcFaceAdapter(FaceModelProvider):
@@ -131,7 +140,7 @@ def get_model_registry() -> list[dict]:
             "license_name": "Apache 2.0 (Minivision Silent-Face-Anti-Spoofing)",
             "commercial_use_allowed": True,
             "calibrated_threshold": 0.65,
-            "notes": "Requires copyright/NOTICE attribution on distribution.",
+            "notes": "Requires copyright/NOTICE attribution. Input: 80x80 BGR float32 [0,255], 2.7x bbox crop; class index 1 = live.",
         },
         {
             "name": "mediapipe_face_landmarker",

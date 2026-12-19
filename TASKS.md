@@ -30,7 +30,7 @@ Legend: `[x]` Done & verified | `[~]` Implemented (external SDK/weights/approval
 
 ## Phase 7: Facial Enrollment & Identity Verification
 - [x] Independent `services/vision` FastAPI service, quality checks, consent-gated enrollment, Fernet template encryption, versioning & deletion
-- [~] OpenCV YuNet/SFace (MIT) + ArcFace adapter implemented — downloading ONNX weights & installing `requirements-cv.txt` pending
+- [x] OpenCV YuNet/SFace (MIT) + MiniFASNetV2 (Apache 2.0, SHA-256 verified) ONNX weights installed & `opencv-python-headless`/`onnxruntime` verified (10/10 vision tests passing)
 
 ## Phase 8: Passive & Active Liveness Detection
 - [x] MiniFASNetV2 (Apache 2.0) adapter + honest unloaded-weights detection + active challenge verifier + ISO/IEC 30107-3 metrics calculator

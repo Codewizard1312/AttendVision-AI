@@ -39,3 +39,16 @@
 4. **iOS / TestFlight**: Requires macOS/Xcode (or hosted macOS CI runner) and Apple Developer signing credentials.
 5. **Cloud Deployment & Paid Provisioning**: Dockerfiles, `docker-compose.yml`, RLS SQL, and CI workflows are ready; live deployment to Supabase/Cloud Run/Vercel awaits explicit user approval.
 6. **Next.js / Recharts dependency notes**: `next` was upgraded from `15.1.3` to `15.5.12` to address the npm security advisory warning (CVE-2025-66478). `recharts@2.15.4` printed a deprecation notice recommending v3 in a future upgrade.
+
+## 4. Live ONNX Neural Inference Verification (Added 2026-12-19)
+
+| Check | Result |
+|---|---|
+| `opencv-python-headless==5.1.0.95` & `onnxruntime==1.32.0` | Installed in `.venv` (Python 3.14.10) |
+| `face_detection_yunet_2023mar.onnx` (MIT, opencv_zoo) | Downloaded (`232,589` bytes) |
+| `face_recognition_sface_2021dec.onnx` (MIT, opencv_zoo) | Downloaded (`38,696,353` bytes) |
+| `MiniFASNetV2.onnx` (Apache 2.0, Minivision) | Downloaded (`1,744,116` bytes, SHA-256 `d7b3cd9ba8a7ceb13baa8c4720902e27ca3112eff52f926c08804af6b6eecc7b` verified) |
+| `MiniFASNetV2_APACHE2_LICENSE.txt` | Retained for Apache 2.0 attribution |
+| `services/vision/tests` (incl. `test_vision_onnx_live.py`) | **10 passed, 0 failed** (2.91s) |
+| CPU smoke latency (320×320 blank synthetic frames) | **YuNet: 33.2 ms** (`NO_FACE_DETECTED`), **MiniFASNetV2 (2 frames): 20.3 ms** (`raw_score=0.2823`, rejected below `0.65`) |
+| Upstream preprocessing audit | Verified against `minivision-ai/Silent-Face-Anti-Spoofing`: 2.7× bbox crop, **BGR float32 `[0, 255]`** (no `/255`), softmax index `1` = Real/Live |

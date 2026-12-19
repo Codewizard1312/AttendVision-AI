@@ -204,7 +204,10 @@ async def verify(payload: VerifyRequest):
     if not q.passed:
         reason_codes.extend(q.issues)
 
-    passive = passive_detector.evaluate(images)
+    face_count, live_emb, face_bbox, model_codes = provider.detect_and_embed_with_bbox(images[0])
+    reason_codes.extend(model_codes)
+
+    passive = passive_detector.evaluate(images, face_bbox=face_bbox)
     if not passive.passed:
         reason_codes.extend(passive.flags)
 
@@ -214,9 +217,6 @@ async def verify(payload: VerifyRequest):
     )
     if not active.passed:
         reason_codes.extend(active.reason_codes)
-
-    face_count, live_emb, model_codes = provider.detect_and_embed(images[0])
-    reason_codes.extend(model_codes)
     match_score = 0.0
     identity_passed = False
     if live_emb is not None and face_count == 1:
