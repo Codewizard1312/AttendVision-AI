@@ -50,6 +50,24 @@ export default function FacultyPage() {
     refetchInterval: 15_000,
   });
 
+  const corrections = useQuery({
+    queryKey: ["pending-corrections"],
+    queryFn: () => apiFetch<{ items: { id: string; student_name: string; roll_number: string; requested_status: string; reason: string; status: string }[] }>("/admin/corrections"),
+  });
+
+  const reviewCorrection = useMutation({
+    mutationFn: ({ id, decision }: { id: string; decision: "approved" | "rejected" }) =>
+      apiFetch(`/attendance/corrections/${id}/review`, {
+        method: "POST",
+        body: JSON.stringify({ decision, review_notes: `Reviewed by faculty (${decision})` }),
+      }),
+    onSuccess: () => {
+      setNotice("Correction request updated.");
+      qc.invalidateQueries({ queryKey: ["pending-corrections"] });
+      qc.invalidateQueries({ queryKey: ["session-records", selectedSessionId] });
+    },
+  });
+
   const recordsQuery = useQuery({
     queryKey: ["session-records", selectedSessionId],
     queryFn: () => apiFetch<{ counts: Record<string, number>; items: RecordItem[] }>(`/attendance/sessions/${selectedSessionId}/records`),
@@ -285,6 +303,28 @@ export default function FacultyPage() {
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+          <div className="rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-navy-800">
+              <h2 className="text-sm font-semibold">Pending Correction Requests</h2>
+            </div>
+            <div className="divide-y divide-slate-100 dark:divide-navy-800">
+              {corrections.data?.items.filter((c) => c.status === "pending").map((c) => (
+                <div key={c.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div className="font-medium text-sm">{c.student_name} <span className="font-mono text-xs text-slate-500">({c.roll_number})</span></div>
+                    <div className="text-slate-500 mt-0.5">Requested: <strong>{c.requested_status}</strong> — {c.reason}</div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => reviewCorrection.mutate({ id: c.id, decision: "approved" })} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium">Approve</button>
+                    <button type="button" onClick={() => reviewCorrection.mutate({ id: c.id, decision: "rejected" })} className="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 font-medium">Reject</button>
+                  </div>
+                </div>
+              ))}
+              {!corrections.data?.items.some((c) => c.status === "pending") && (
+                <div className="p-6 text-center text-xs text-slate-500">No pending correction requests.</div>
+              )}
             </div>
           </div>
         </div>
