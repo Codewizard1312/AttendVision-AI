@@ -91,7 +91,8 @@ class StudentDashboardScreen extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 ActionChip(label: const Text('Timetable'), onPressed: () => context.push('/timetable')),
-                ActionChip(label: const Text('Biometric Setup'), onPressed: () => context.push('/privacy')),
+                ActionChip(label: const Text('Face Enroll'), onPressed: () => context.push('/enroll')),
+                ActionChip(label: const Text('Privacy'), onPressed: () => context.push('/privacy')),
                 ActionChip(label: const Text('Requests'), onPressed: () => context.push('/requests')),
               ],
             ),

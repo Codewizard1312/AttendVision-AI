@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/api/api_client.dart';
 
@@ -95,6 +96,17 @@ class _VerifyAttendanceScreenState extends ConsumerState<VerifyAttendanceScreen>
               labelText: 'Scanned Classroom QR Token',
               border: OutlineInputBorder(),
             ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final scanned = await context.push<String>('/scan-qr');
+              if (scanned != null && scanned.isNotEmpty) {
+                setState(() => _qrCtrl.text = scanned);
+              }
+            },
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text('Scan Classroom QR'),
           ),
           const SizedBox(height: 12),
           ElevatedButton.icon(

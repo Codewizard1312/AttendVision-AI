@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ShieldCheck, LayoutDashboard, QrCode, Users, LogOut, Moon, Sun, GraduationCap, Settings2,
+  ShieldCheck, LayoutDashboard, QrCode, Users, LogOut, Moon, Sun, GraduationCap, Settings2, Camera,
 } from "lucide-react";
 import { useAuth } from "./providers";
 
@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Admin & HOD", icon: LayoutDashboard, roles: ["college_admin", "hod", "super_admin"] },
   { href: "/admin/manage", label: "Manage Campus", icon: Settings2, roles: ["college_admin", "super_admin"] },
   { href: "/student", label: "Student View", icon: GraduationCap, roles: ["student", "college_admin", "super_admin"] },
+  { href: "/student/enroll", label: "Live Camera Test", icon: Camera, roles: ["student", "college_admin", "super_admin"] },
 ];
 
 export function AppShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
