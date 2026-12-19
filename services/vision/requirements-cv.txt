@@ -1,0 +1,5 @@
+-r requirements.txt
+opencv-python-headless>=4.10.0.84
+onnxruntime>=1.20.0
+# Optional (Apache 2.0) for 478-point landmark mesh & blendshapes:
+# mediapipe>=0.10.18
