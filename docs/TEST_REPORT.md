@@ -87,3 +87,14 @@
 | Vision ONNX CPU (`quality+YuNet+MiniFASNetV2`, 320×320, n=30 sequential) | **20.7 req/s**, p50=`32.8ms`, p95=`52.8ms`, p99=`70.7ms`, mean=`48.2ms`, **0 errors (0.00%)** |
 | Android Studio / Android SDK | Not installed yet (required for `flutter build apk`/`aab`) |
 | GitHub CLI (`gh`) | Installed, **not logged in** (`gh auth login` required before remote push) |
+
+## 8. Live Cloud E2E, Supabase Security, CI & Android APK Verification (2026-12-20)
+
+| Check | Result |
+|---|---|
+| Supabase PostgreSQL (`zqvjscyoucueetlnxgvl`, `ap-south-1`) | **46/46 tables**, **RLS enabled on 46/46**, **38** tenant-isolation policies, `alembic_version = 43dd8e002734`, **0 WARN/ERROR** Security Advisor lints (only 8 intentional deny-all `INFO` tables) |
+| Live Cloud E2E Suite (Vercel + Render API + Render Vision + Supabase) | **36 passed, 3 failed** (39 total checks) |
+| Live Cloud E2E — **Passed (36)** | All 7 Vercel routes HTTP 200; baked `NEXT_PUBLIC_API_URL=https://attendvision-api.onrender.com/api/v1`; `API /health` 200; `VISION /ready` 200 (`face_model_loaded: true`, `passive_liveness_loaded: true`, `sface-v1-mit`); Vision unauthenticated call rejected (`401`); `API /ready` DB connected; CORS blocks `https://evil.example`; all 5 synthetic logins (`admin`, `hod`, `faculty`, `student`, `student2`) 200; RBAC blocks student from admin/faculty endpoints (`403`); Admin/HOD/Student dashboards & CRUD reads 200; rotating QR 200; challenge issuance 200; geofence inside (`7.4m`, pass), outside (`13057.58m`, fail), mock GPS (fail); CSV/XLSX/PDF exports 200 |
+| Live Cloud E2E — **Failed (3, Render `attendvision-api` env vars)** | (1) `CORS allows Vercel origin`: `400 Disallowed CORS origin` (`ACAO: None`) — `CORS_ORIGINS` must be set to `https://attend-vision-ai-five.vercel.app`. (2) `API /ready Vision connected`: `vision_service: "unreachable"`. (3) `API -> VISION live ONNX enrollment check`: `HTTP 503 Vision verification service unavailable` — verify `VISION_SERVICE_URL=https://attendvision-vision.onrender.com` and matching `VISION_INTERNAL_API_KEY` on both Render services |
+| GitHub Actions CI (`ci.yml`, run `50651792594` on `d3c8a4b`) | **4/4 jobs passed** (`secret-scan`, `backend-and-vision-tests`, `web-build`, `flutter-check`) |
+| Android Release APK (`android-apk.yml`, run `50651797605` on `d3c8a4b`) | **Passed in 12m11s** — artifact `attendvision-android-apk` (`34,878,663` bytes / ~33.3 MB, expires `2027-01-03T16:53:16Z`), built with `API_BASE_URL=https://attendvision-api.onrender.com/api/v1`, `compileSdk 36`, `minSdk 23`, `NDK 27.0.12077973` |
