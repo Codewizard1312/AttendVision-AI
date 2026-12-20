@@ -76,6 +76,11 @@ class Settings(BaseSettings):
             return v
         return Fernet.generate_key().decode()
 
+    @field_validator("vision_service_url", mode="before")
+    @classmethod
+    def _strip_vision_url(cls, v: str) -> str:
+        return v.strip().rstrip("/") if isinstance(v, str) else v
+
     @field_validator("vision_internal_api_key", mode="before")
     @classmethod
     def _ensure_vision_key(cls, v: str) -> str:

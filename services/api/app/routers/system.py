@@ -36,7 +36,7 @@ async def ready(db: AsyncSession = Depends(get_db)):
     vision_status = "unreachable"
     vision_details = None
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.get(f"{settings.vision_service_url}/ready")
             if resp.status_code == 200:
                 vision_status = "ready"
