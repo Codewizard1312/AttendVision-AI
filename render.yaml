@@ -1,0 +1,53 @@
+# AttendVision AI — Render Blueprint (Docker deployment)
+# All secrets use sync: false so NO credentials are stored in Git.
+# Free tier note: services sleep after inactivity; Vision ONNX service requires
+# >=1 GB RAM for production traffic (use Hugging Face Spaces free 16 GB Docker or
+# Cloud Run 1 GiB / Render Standard if OOM occurs on 512 MB free instances).
+services:
+  - type: web
+    name: attendvision-vision
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/vision.Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: VISION_INTERNAL_API_KEY
+        sync: false
+
+  - type: web
+    name: attendvision-api
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LIGHTWEIGHT_MODE
+        value: "false"
+      - key: ALLOW_DEMO_SEED
+        value: "false"
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+      - key: DATABASE_URL
+        sync: false
+      - key: SYNC_DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: VISION_SERVICE_URL
+        sync: false
+      - key: VISION_INTERNAL_API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: QR_SIGNING_SECRET
+        sync: false
+      - key: BIOMETRIC_ENCRYPTION_KEY
+        sync: false
