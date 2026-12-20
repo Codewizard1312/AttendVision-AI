@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -52,6 +53,7 @@ class _VerifyAttendanceScreenState extends ConsumerState<VerifyAttendanceScreen>
       final idemKey = const Uuid().v4();
       final res = await ref.read(apiClientProvider).post(
         '/attendance/verify',
+        options: Options(headers: {'Idempotency-Key': idemKey}),
         data: {
           'attendance_session_id': widget.sessionId,
           'challenge_id': _challengeId,

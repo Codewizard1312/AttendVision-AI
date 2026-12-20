@@ -26,7 +26,7 @@ Legend: `[x]` Done & verified | `[~]` Implemented (external SDK/weights/approval
 - [x] TypeScript `tsc --noEmit` & production `next build` verified (8/8 routes)
 
 ## Phase 6: Flutter Android & iOS Application
-- [~] Complete Flutter/Dart source, Riverpod, GoRouter, Dio, Android/iOS manifests & widget test written — `flutter analyze`/`test` pending local Flutter SDK install
+- [x] Complete Flutter/Dart app verified with Flutter 3.32.8 (`flutter pub get`, `flutter analyze`: 0 issues, `flutter test`: passed); Android Studio/SDK needed only for APK/AAB build
 
 ## Phase 7: Facial Enrollment & Identity Verification
 - [x] Independent `services/vision` FastAPI service, quality checks, consent-gated enrollment, Fernet template encryption, versioning & deletion

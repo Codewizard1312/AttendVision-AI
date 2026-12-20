@@ -55,7 +55,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
           const Text('Submit Leave Request', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            initialValue: _leaveType,
+            value: _leaveType,
             decoration: const InputDecoration(labelText: 'Leave Type', border: OutlineInputBorder()),
             items: const [
               DropdownMenuItem(value: 'medical', child: Text('Medical')),

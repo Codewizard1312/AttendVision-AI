@@ -75,3 +75,15 @@
 | `services/api/tests` (full suite) | **6 passed, 0 failed** (13.99s) |
 | `services/vision/tests` (full suite incl. live ONNX) | **10 passed, 0 failed** (4.23s) |
 | `apps/web` (`tsc --noEmit` + `next build`) | **Passed (10/10 static routes, incl. faculty correction review & student timetable/leave panels)** |
+
+## 7. Flutter 3.32.8 Verification & DB+ONNX Benchmarks (Added 2026-12-20)
+
+| Check | Result |
+|---|---|
+| `flutter pub get` (`apps/mobile`, Flutter 3.32.8 / Dart 3.8.1) | **Passed** (101 packages resolved) |
+| `flutter analyze` | **No issues found!** (fixed `DropdownButtonFormField` `initialValue` -> `value` & wired `Idempotency-Key` header in `verify_attendance_screen.dart`) |
+| `flutter test` (`widget_test.dart`) | **All tests passed!** |
+| Core API + SQLite DB (`GET /students/me/analytics`, 500 reqs, c=50) | **43.9 req/s**, p50=`1079.8ms`, p95=`1791.1ms`, p99=`2235.5ms`, max=`3363.4ms`, **0 errors (0.00%)** |
+| Vision ONNX CPU (`quality+YuNet+MiniFASNetV2`, 320×320, n=30 sequential) | **20.7 req/s**, p50=`32.8ms`, p95=`52.8ms`, p99=`70.7ms`, mean=`48.2ms`, **0 errors (0.00%)** |
+| Android Studio / Android SDK | Not installed yet (required for `flutter build apk`/`aab`) |
+| GitHub CLI (`gh`) | Installed, **not logged in** (`gh auth login` required before remote push) |

@@ -46,6 +46,7 @@ apps/mobile/android/local.properties
 *.tflite
 !services/vision/models/.gitkeep
 data/biometrics/
+data/pad_eval/
 uploads/
 tmp/
 .vscode/
