@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+from functools import lru_cache
 import time
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -36,11 +37,13 @@ def _require_internal_key(x_internal_api_key: str | None = Header(default=None))
         raise HTTPException(status_code=401, detail="Invalid internal API key")
 
 
+@lru_cache(maxsize=1)
 def _get_provider() -> OpenCVYuNetSFaceProvider:
     settings = get_vision_settings()
     return OpenCVYuNetSFaceProvider(models_dir=settings.vision_models_dir)
 
 
+@lru_cache(maxsize=1)
 def _get_passive_detector() -> PassiveLivenessDetector:
     settings = get_vision_settings()
     return PassiveLivenessDetector(

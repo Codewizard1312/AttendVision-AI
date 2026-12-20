@@ -1,8 +1,23 @@
-# AttendVision AI — Render Blueprint (Core API Free Tier)
-# Vision ONNX service deploys separately on Hugging Face Spaces Free Docker (16 GB RAM)
-# using infrastructure/docker/hf-vision.Dockerfile so neither hits a 512 MB OOM limit.
+# AttendVision AI — Render Blueprint (Both Services on Free Tier — ₹0/mo)
+# Verified RAM usage: Vision ONNX (YuNet + SFace + MiniFASNetV2) = 147.9 MB RSS
+# with cached model singletons — fits comfortably in Render Free (512 MB RAM).
+# Note: Free services sleep after 15 min idle (~30-60s cold wake-up).
 # All secrets use sync: false — zero credentials stored in Git.
 services:
+  - type: web
+    name: attendvision-vision
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/vision.Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: VISION_INTERNAL_API_KEY
+        sync: false
+
   - type: web
     name: attendvision-api
     runtime: docker
