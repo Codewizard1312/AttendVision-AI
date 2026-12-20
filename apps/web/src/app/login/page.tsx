@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { ShieldCheck, Lock, AlertCircle } from "lucide-react";
-import { apiFetch, AuthUser } from "@/lib/api";
+import { apiFetch, AuthUser, warmUpBackend } from "@/lib/api";
 import { useAuth } from "@/components/providers";
 
 interface LoginForm {
@@ -17,6 +17,10 @@ export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { isSubmitting } } = useForm<LoginForm>();
+
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
 
   const onSubmit = async (values: LoginForm) => {
     setError(null);
