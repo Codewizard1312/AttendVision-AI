@@ -23,11 +23,17 @@ app = FastAPI(title="AttendVision AI — Vision Service", version="0.1.0")
 
 def _require_internal_key(x_internal_api_key: str | None = Header(default=None)) -> None:
     settings = get_vision_settings()
-    if settings.vision_internal_api_key:
-        if not x_internal_api_key or not hmac.compare_digest(
-            x_internal_api_key, settings.vision_internal_api_key
-        ):
-            raise HTTPException(status_code=401, detail="Invalid internal API key")
+    if not settings.vision_internal_api_key:
+        if settings.app_env.lower() == "production":
+            raise HTTPException(
+                status_code=503,
+                detail="Vision service misconfigured: VISION_INTERNAL_API_KEY is required in production.",
+            )
+        return
+    if not x_internal_api_key or not hmac.compare_digest(
+        x_internal_api_key, settings.vision_internal_api_key
+    ):
+        raise HTTPException(status_code=401, detail="Invalid internal API key")
 
 
 def _get_provider() -> OpenCVYuNetSFaceProvider:
